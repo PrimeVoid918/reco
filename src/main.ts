@@ -20,14 +20,26 @@ canvas.width = innerWidth;
 canvas.height = innerHeight;
 
 const circle = new RigidBody2D(
-  new Circle(innerWidth / 2, innerHeight / 2, "white", 25, ctx)
+  new Circle(innerWidth / 2, innerHeight / 2, "red", 25, ctx),
+  20
 );
+
+const circleObjects: RigidBody2D<Circle>[] = [];
 
 const chornos = new Chrono();
 const veloSpeed = 300;
-const veloSpeedMultiplier = 4;
+const veloSpeedMultiplier = 2;
 const fricSpeed = 0;
 circle.friction = { x: fricSpeed, y: fricSpeed };
+
+for (let i = 0; i < 10; i++) {
+  circleObjects.push(
+    new RigidBody2D(new Circle(i * 100, i * 150, "white", 20, ctx), 2)
+  );
+
+  circleObjects[i].friction = { x: fricSpeed, y: fricSpeed };
+}
+circleObjects.push(circle);
 
 const sandbox = new Environment(innerWidth, innerHeight);
 
@@ -41,21 +53,20 @@ function main() {
 
   let safety = 0;
   while (chornos.needsUpdate() && safety < chornos.maxUpdates) {
-    circle.update(chornos.fixedStep); // PHYSICS STEP
-    sandbox.enforceBounds(circle); // PHYSICS STEP
+    circleObjects.forEach((obj) => obj.update(chornos.fixedStep));
+
+    sandbox.handleCollisionArray(circleObjects);
+    circleObjects.forEach((obj) => sandbox.enforceBounds(obj));
+
     chornos.consumeStep();
     safety++;
   }
 
-  circle.shape.draw();
+  circleObjects.forEach((obj) => obj.shape.draw());
   sandbox.handleInput([circle], chornos.deltaTime, {
     vs: veloSpeed,
     vsm: veloSpeedMultiplier,
   });
-
-  // console.log(circle.velocity.y);
-
-  sandbox.enforceBounds(circle);
 
   ctx.fill();
   requestAnimationFrame(main);

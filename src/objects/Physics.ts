@@ -13,13 +13,15 @@ export interface Vector3D {
 
 export class RigidBody2D<T extends Shape2d> {
   shape: T;
+  mass: number;
   velocity: Vector2D;
   acceleration: Vector2D;
   friction: Vector2D;
   length: Vector2D; //distance
 
-  constructor(shape: T) {
+  constructor(shape: T, mass: number) {
     this.shape = shape;
+    this.mass = mass;
     this.velocity = { x: 0, y: 0 };
     this.length = { x: 1, y: 1 };
     this.acceleration = { x: 0, y: 0 };
@@ -79,7 +81,7 @@ export class Chrono {
   fixedStep: number; // Logic update step (e.g. 1/25)
   maxUpdates: number;
 
-  constructor(fixedFPS = 120) {
+  constructor(fixedFPS = 60) {
     this.currentTime = 0;
     this.lastTime = performance.now();
     this.elapsedTime = 0;

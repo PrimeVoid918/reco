@@ -7,6 +7,8 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+obsidian_notes/
+
 node_modules
 dist
 dist-ssr

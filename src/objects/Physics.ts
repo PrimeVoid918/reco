@@ -1,3 +1,4 @@
+import type { Bullet } from "./Entities";
 import type { Shape2d } from "./Shapes";
 
 export interface Vector2D {
@@ -17,43 +18,81 @@ export class RigidBody2D<T extends Shape2d> {
   velocity: Vector2D;
   acceleration: Vector2D;
   friction: Vector2D;
-  length: Vector2D; //distance
+  forces: Vector2D = { x: 0, y: 0 };
+  pendingBullets: Bullet[] = [];
+  angle: number = 0;
+  // length: Vector2D; //distance
 
   constructor(shape: T, mass: number) {
     this.shape = shape;
     this.mass = mass;
     this.velocity = { x: 0, y: 0 };
-    this.length = { x: 1, y: 1 };
     this.acceleration = { x: 0, y: 0 };
     this.friction = { x: 0, y: 0 };
+    // this.length = { x: 1, y: 1 };
   }
 
-  update(deltaTime: number) {
-    const previousPosition = { x: this.shape.x, y: this.shape.y };
-
-    // acceleration
-    this.velocity.x += this.acceleration.x * deltaTime;
-    this.velocity.y += this.acceleration.y * deltaTime;
-
-    // friction
-    this.velocity.x -= this.velocity.x * this.friction.x * deltaTime;
-    this.velocity.y -= this.velocity.y * this.friction.y * deltaTime;
-
-    this.move(deltaTime);
-
-    // displacement
-    this.setLength(previousPosition);
+  applyForce(force: Vector2D) {
+    this.forces.x += force.x;
+    this.forces.y += force.y;
   }
 
-  move(deltaTime: number) {
-    this.shape.x += this.velocity.x * deltaTime;
-    this.shape.y += this.velocity.y * deltaTime;
+  clearForces() {
+    this.forces.x = 0;
+    this.forces.y = 0;
   }
 
-  setLength(previousPosition: Vector2D) {
-    this.length.x = this.shape.x - previousPosition.x;
-    this.length.y = this.shape.y - previousPosition.y;
+  handleInput?(keysPressed: Record<string, boolean>, dt: number): void {
+    // override on subclass
   }
+
+  applyPhysics(dt: number) {
+    // acceleration = forces / mass
+    this.acceleration.x = this.forces.x / this.mass;
+    this.acceleration.y = this.forces.y / this.mass;
+
+    // integrate velocity
+    this.velocity.x += this.acceleration.x * dt;
+    this.velocity.y += this.acceleration.y * dt;
+
+    // apply friction
+    this.velocity.x *= 1 - this.friction.x * dt;
+    this.velocity.y *= 1 - this.friction.y * dt;
+
+    // integrate position
+    this.shape.x += this.velocity.x * dt;
+    this.shape.y += this.velocity.y * dt;
+
+    // clear forces
+    this.clearForces();
+  }
+
+  // update(deltaTime: number) {
+  // const previousPosition = { x: this.shape.x, y: this.shape.y };
+
+  // acceleration
+  // this.velocity.x += this.acceleration.x * deltaTime;
+  // this.velocity.y += this.acceleration.y * deltaTime;
+
+  // friction
+  // this.velocity.x -= this.velocity.x * this.friction.x * deltaTime;
+  // this.velocity.y -= this.velocity.y * this.friction.y * deltaTime;
+
+  // this.move(deltaTime);
+
+  // displacement
+  // this.setLength(previousPosition);
+  // }
+
+  // move(deltaTime: number) {
+  //   this.shape.x += this.velocity.x * deltaTime;
+  //   this.shape.y += this.velocity.y * deltaTime;
+  // }
+
+  // setLength(previousPosition: Vector2D) {
+  //   this.length.x = this.shape.x - previousPosition.x;
+  //   this.length.y = this.shape.y - previousPosition.y;
+  // }
 
   //acceleration; v/t
 
@@ -130,3 +169,5 @@ export class Chrono {
   //   return false;
   // }
 }
+
+/// needs to add mass to a collision

@@ -1,6 +1,6 @@
-import { Chrono, RigidBody2D } from "./objects/Physics";
-import { Circle } from "./objects/Shapes";
-import { Environment } from "./sandbox/canvas";
+import { Ship } from "./objects/Entities";
+import { Chrono } from "./objects/Physics";
+import { Environment } from "./sandbox/Environment";
 
 const canvas = document.querySelector("#canvas") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -15,60 +15,35 @@ canvas.style.border = "1px solid red";
 
 const innerWidth = window.innerWidth;
 const innerHeight = window.innerHeight;
-
 canvas.width = innerWidth;
 canvas.height = innerHeight;
+ctx.translate(canvas.width / 2, canvas.height / 2); // move origin to center
+ctx.scale(1, -1);
 
-const circle = new RigidBody2D(
-  new Circle(innerWidth / 2, innerHeight / 2, "red", 25, ctx),
-  20
-);
-
-const circleObjects: RigidBody2D<Circle>[] = [];
+const ship = new Ship(0, 0, 25, "white", 25, ctx);
 
 const chornos = new Chrono();
-const veloSpeed = 300;
-const veloSpeedMultiplier = 2;
-const fricSpeed = 0;
-circle.friction = { x: fricSpeed, y: fricSpeed };
 
-for (let i = 0; i < 10; i++) {
-  circleObjects.push(
-    new RigidBody2D(new Circle(i * 100, i * 150, "white", 20, ctx), 2)
-  );
+const environment = new Environment(
+  { width: innerWidth, height: innerHeight },
+  ctx
+);
 
-  circleObjects[i].friction = { x: fricSpeed, y: fricSpeed };
-}
-circleObjects.push(circle);
-
-const sandbox = new Environment(innerWidth, innerHeight);
-
-sandbox.initiateEventListeners();
+environment.initiateEventListeners();
+environment.entities.push(ship);
 
 function main() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.beginPath();
+  environment.updateDrawing();
 
   chornos.update();
 
-  let safety = 0;
-  while (chornos.needsUpdate() && safety < chornos.maxUpdates) {
-    circleObjects.forEach((obj) => obj.update(chornos.fixedStep));
+  environment.updatePhysics(chornos);
 
-    sandbox.handleCollisionArray(circleObjects);
-    circleObjects.forEach((obj) => sandbox.enforceBounds(obj));
+  // circleObjects.forEach((obj) => obj.shape.draw());
+  ship.shape.drawHitRadius();
+  environment.drawEntities();
+  environment.handleInput([ship], chornos.deltaTime);
 
-    chornos.consumeStep();
-    safety++;
-  }
-
-  circleObjects.forEach((obj) => obj.shape.draw());
-  sandbox.handleInput([circle], chornos.deltaTime, {
-    vs: veloSpeed,
-    vsm: veloSpeedMultiplier,
-  });
-
-  ctx.fill();
   requestAnimationFrame(main);
 }
 

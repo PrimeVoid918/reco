@@ -36,6 +36,9 @@
   }
  */
 
+// use generators to yeild system process
+// example: function* functionName(){}
+
 // gpt
 function handleObjectCollisions(bodies: RigidBody2D<Circle>[]) {
   for (let i = 0; i < bodies.length; i++) {

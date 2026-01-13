@@ -41,8 +41,8 @@ export class Ship extends RigidBody2D<Polygon> implements ShipI {
       new Bullet(x, y, 100, "red", 20, ctx, { x: 0, y: 1 }, 1000, 0, 3);
 
     this.gun = new Gun(
-      0.1, // cooldown
-      500, // speed
+      0, // cooldown
+      0, // speed
       (ship: Ship) => {
         // projectileFactory
         const angle = ship.angle + Math.PI / 2;
@@ -52,14 +52,14 @@ export class Ship extends RigidBody2D<Polygon> implements ShipI {
         return new Bullet(
           ship.shape.x + dir.x * spawnOffset,
           ship.shape.y + dir.y * spawnOffset,
-          100,
-          "red",
-          20,
+          2000, // bullet mass
+          "oranges",
+          50, // redius
           ship.shape.ctx,
           dir,
-          500,
+          1000, // speed
           angle,
-          3
+          3 // lifetime
         );
       }
     );
@@ -91,7 +91,7 @@ export class Ship extends RigidBody2D<Polygon> implements ShipI {
   }
 
   handleInput(keysPressed: Record<string, boolean>, dt: number) {
-    const thrustPower = 1000;
+    const thrustPower = 10000;
     const rotationSpeed = 3;
 
     if (keysPressed["ArrowUp"]) {
@@ -101,7 +101,7 @@ export class Ship extends RigidBody2D<Polygon> implements ShipI {
     if (keysPressed["ArrowRight"]) this.rotate(-rotationSpeed * dt);
     if (keysPressed[" "]) {
       const bullet = this.gun.fire(this, dt);
-      console.log(bullet);
+      // console.log(bullet);
       if (bullet) this.pendingBullets.push(bullet);
     }
   }
@@ -110,10 +110,10 @@ export class Ship extends RigidBody2D<Polygon> implements ShipI {
 export class Bullet extends RigidBody2D<Polygon> {
   static centerOffset: number = 5;
   static shipUnitPoints: Vector2D[] = [
-    { x: 10, y: 20 },
-    { x: -10, y: 20 },
-    { x: 10, y: -20 },
-    { x: -10, y: -20 },
+    { x: -10, y: 5 },
+    { x: 10, y: 5 },
+    { x: 10, y: -5 },
+    { x: -10, y: -5 },
   ];
 
   velocity: Vector2D;
@@ -130,7 +130,7 @@ export class Bullet extends RigidBody2D<Polygon> {
     dir: Vector2D,
     speed: number,
     angle: number,
-    lifetime: 3
+    lifetime: number = 3
   ) {
     const scaledPoints = Bullet.shipUnitPoints.map((p) => ({
       x: p.x * (radius / 20), // scale according to radius
